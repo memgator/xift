@@ -1,7 +1,7 @@
 ---
 title: XIFT 1.0 — Core Protocol Specification
-status: draft (v1.0)
-date: 2026-05-23
+status: draft (v1.1)
+date: 2026-06-12
 supersedes:
   - xift-1.0-spec-v3.1-phase1-core.md (2026-05-21)
   - xift-1.0-spec-v3-phase1-core.md (2026-05-20)
@@ -199,8 +199,9 @@ integrity (canonicalization, payload_hash), correlation
 (`envelope_id`, `correlation_id`), encryption operations, and active
 revocation checks (BSL pull).
 
-Transport-layer processing is deterministic. Errors at this layer are
-protocol-class (codes 1xxx). Warnings are codes 2xxx.
+Transport-layer processing is deterministic. Conditions at this layer
+are `protocol`-layer (codes 100–199, §12.1); severity (`error` vs
+`warning`) is orthogonal to the code (§12.2).
 
 ### 2.2 Policy Layer (Policy Engine + Auxiliary LLM)
 
@@ -215,9 +216,10 @@ disambiguate, a bounded set of policy-relevant fields (typically 5–6)
 is forwarded to an auxiliary LLM for arbitration. The LLM's decision
 is enforced via the policy engine; the override is logged.
 
-Policy-layer errors are codes 3xxx. Policy-layer warnings are codes
-4xxx. Model-layer errors (LLM escalation) are codes 5xxx. Model-layer
-warnings are codes 6xxx.
+Policy-layer conditions carry `policy` codes 200–299; model-layer
+conditions (LLM escalation) carry `model` codes 300–399 (§12.1).
+Severity (`error` vs `warning`) is orthogonal to the code (§12.2);
+there are no warning sub-bands.
 
 ### 2.3 Payload Layer (Host Orchestration)
 
@@ -280,9 +282,9 @@ flowchart TB
         PL["Payload Body + quality extension<br/>(knowledge content is opaque to XIFT)"]
     end
 
-    SDK["Transport Layer Handler<br/>XIFT SDK<br/>(deterministic; codes 1xxx/2xxx)"]
-    PolicyEngine["Policy Layer Handler<br/>Host policy engine (e.g. Cedar + Zen)<br/>(deterministic; codes 3xxx/4xxx)"]
-    AuxLLM["Auxiliary LLM<br/>(only on ambiguity)<br/>(codes 5xxx/6xxx)"]
+    SDK["Transport Layer Handler<br/>XIFT SDK<br/>(deterministic; protocol codes 100–199)"]
+    PolicyEngine["Policy Layer Handler<br/>Host policy engine (e.g. Cedar + Zen)<br/>(deterministic; policy codes 200–299)"]
+    AuxLLM["Auxiliary LLM<br/>(only on ambiguity)<br/>(model codes 300–399)"]
     Host["Payload Layer Handler<br/>Host orchestration<br/>(routes knowledge into memory repository)"]
 
     TF --> SDK
@@ -753,8 +755,9 @@ Retry-After: 30
   "code": 103,
   "layer": "protocol",
   "severity": "error",
-  "category": "rate_limit_exceeded",
+  "category": "protocol:rate:rate_limit_exceeded",
   "machine_message": "Sender exceeded rate_limit_envelopes_per_minute_per_did=60",
+  "retryable": true,
   "retry_after_seconds": 30,
   "envelope_id": "01HXX..."
 }

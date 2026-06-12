@@ -80,8 +80,10 @@ Sender                                 Receiver
    |                                          | (auxiliary LLM if ambiguous)
    |                                          |
    |<--200 OK + { accepted: true } ------------|
-   |   OR error code (1xxx/3xxx)              |
-   |   OR warning (2xxx/4xxx) + accepted:true |
+   |   OR error (severity error; protocol     |
+   |      100–199 / policy 200–299 codes)     |
+   |   OR warnings (severity warning)         |
+   |      + accepted: true                    |
 ```
 
 The response body includes:
