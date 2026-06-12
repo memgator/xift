@@ -1,5 +1,29 @@
 # `tools/` — repository tooling
 
+## `validate_yaml.py`
+
+YAML 1.2 validation gate for the protocol artifacts (`contracts/**`,
+`tests/**`). XIFT requires YAML 1.2-compliant parsing for protocol
+YAML (the YAML 1.1 "Norway problem" corrupts opaque IDs); this tool
+parses with YAML 1.2 core-schema semantics on top of PyYAML and adds
+structural checks.
+
+Checks: `y1` parse, `y2` duplicate mapping keys (hard), `y3` plain
+scalars that resolve differently under YAML 1.1 (hard in
+`tests/compliance/`, advisory elsewhere), `o1` OpenAPI sanity
+(info/paths/responses, unique `operationId`s, `$ref` resolution),
+`c1` conformance-registry shape (`tests/compliance/conformance.yaml`:
+`cases` rows, semantic case-ID grammar per ADR-XIFT-CONFORMANCE-IDS-001,
+unique IDs), `b1` public-boundary tokens. **Exit code** = number of
+hard violations.
+
+Requires PyYAML. Runs in CI as `.github/workflows/yaml-gate.yml`.
+
+```sh
+python3 tools/validate_yaml.py --report            # default file set
+python3 tools/validate_yaml.py FILE [FILE ...]     # explicit files
+```
+
 ## `validate_error_model.py`
 
 Error-model / category-registry linter. Checks that every error

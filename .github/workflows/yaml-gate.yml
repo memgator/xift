@@ -1,0 +1,31 @@
+# Public gate: YAML 1.2 validation of protocol artifacts (contracts/, tests/).
+# Self-contained — validates this repo's own YAML; PyYAML ships with the
+# ubuntu runner's Python but is installed explicitly for determinism.
+name: yaml-gate
+
+on:
+  push:
+    paths:
+      - 'contracts/**'
+      - 'tests/**'
+      - 'tools/validate_yaml.py'
+      - '.github/workflows/yaml-gate.yml'
+  pull_request:
+    paths:
+      - 'contracts/**'
+      - 'tests/**'
+      - 'tools/validate_yaml.py'
+      - '.github/workflows/yaml-gate.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+      - name: Validate protocol YAML (1.2 semantics)
+        run: python3 tools/validate_yaml.py --report
