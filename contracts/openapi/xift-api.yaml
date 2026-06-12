@@ -6,9 +6,11 @@ info:
     Synchronous (request/response) operations for the XIFT peer-to-peer
     knowledge-exchange protocol. This document currently covers the Flow A
     subset (peer-to-peer thematic discovery to direct handoff, no Trust
-    Custodian): Channel 1 (Discovery & Handshake) and Channel 5 (Semantic
-    Discovery Request). Channel 2 (Envelope Handoff) and the async channels
-    (4 SSE, 6 SIEA) are out of scope for this revision.
+    Custodian): Channel 1 (Discovery & Handshake), Channel 5 (Semantic
+    Discovery Request), and Channel 2 inline envelope handoff
+    (POST /envelopes). Channel 2 dial-back and storage-mediated handoff
+    (channel-2 §4–§5) and the async channels (4 SSE, 6 SIEA) are out of
+    scope for this revision.
 
 
     Authority: the normative specifications in `spec/` win over this contract.
@@ -34,6 +36,8 @@ tags:
     description: Channel 1 — two-phase identity handshake.
   - name: channel-5-sdr
     description: Channel 5 — Semantic Discovery Request (SDR).
+  - name: channel-2-handoff
+    description: Channel 2 — envelope handoff (inline payload subset).
 
 paths:
   /discovery/self:
@@ -198,6 +202,77 @@ paths:
               schema:
                 $ref: "#/components/schemas/XiftError"
 
+  /envelopes:
+    post:
+      operationId: handoffEnvelopeInline
+      tags: [channel-2-handoff]
+      summary: Hand off a KnowledgeObject envelope (inline payload).
+      description: >-
+        Channel 2 §3. The sender POSTs the signed KnowledgeObject envelope
+        (inline payload subset; dial-back and storage-mediated handoff are out
+        of scope for this revision). The receiver verifies the session token,
+        canonical_signature, and payload_hash (if present), checks extension
+        support, and hands the envelope to the policy engine. The handoff
+        outcome — accepted, accepted with warnings, or rejected with a signed
+        error — rides the HandoffResponse body, whose receiver_signature gives
+        the sender a non-repudiable receipt either way (channel-2 §3). The
+        normative spec wins over this contract.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/memory-object.json
+      responses:
+        "200":
+          description: >-
+            Handoff outcome with signed receipt — accepted:true (optionally
+            with warnings, severity warning) or accepted:false with the signed
+            error object (e.g. policy:scope:memory_scope_not_accepted, 205).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HandoffResponse"
+        "401":
+          description: >-
+            Session token invalid or expired
+            (protocol:channel1:session_token_invalid/expired, 101/105).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/XiftError"
+        "413":
+          description: >-
+            Inline payload exceeds payload_inline_size_max
+            (protocol:channel2:inline_size_exceeded, 108).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/XiftError"
+        "422":
+          description: >-
+            Request body is not a valid JSON KnowledgeObject
+            (protocol:channel2:handoff_body_malformed, 102).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/XiftError"
+        "429":
+          description: >-
+            Back-pressure (core §11.1); Retry-After header set
+            (protocol:rate:rate_limit_exceeded, 103).
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait before resending (core §11.2).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/XiftError"
+
   /sdr:
     post:
       operationId: semanticDiscoveryRequest
@@ -280,6 +355,35 @@ components:
           schema:
             $ref: "#/components/schemas/XiftError"
   schemas:
+    HandoffResponse:
+      type: object
+      description: >-
+        Channel 2 §3 handoff response. receiver_signature is the receiver's
+        Ed25519 signature over the response object excluding the signature
+        itself — a non-repudiable receipt of acceptance or rejection.
+      additionalProperties: false
+      required: [envelope_id, accepted, receiver_signature]
+      properties:
+        envelope_id:
+          type: string
+          description: The envelope this response refers to.
+        accepted:
+          type: boolean
+          description: true => accepted (possibly with warnings); false => rejected (error present).
+        correlation_id_echo:
+          type: [string, "null"]
+          description: Echo of the envelope's correlation_id, if present.
+        warnings:
+          type: array
+          description: Conditions with severity warning; envelope still accepted.
+          items:
+            $ref: "#/components/schemas/XiftError"
+        error:
+          $ref: "#/components/schemas/XiftError"
+          description: Present when accepted is false (severity error).
+        receiver_signature:
+          type: string
+          description: Base64url Ed25519 signature over the response minus this member.
     XiftError:
       type: object
       description: >-
