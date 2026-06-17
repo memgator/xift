@@ -97,7 +97,7 @@ Memgator-only terms (not part of the XIFT protocol) are marked
 
 **Egress Validation (Egress DLP).** Normative requirement (core §8.4) where the sender MUST validate the recipient's authorisation, classification bounds, extension support and consent before emitting an envelope. Failure returns `protocol:egress:egress_validation_failed` (105). One of the pillars of the XIFT protocol. See `xift-1.0-spec-core.md` §8.4; `xift-1.0-spec-channels-general.md` §1.5.
 
-**Auxiliary LLM.** A language model invoked exclusively to arbitrate ambiguities in the policy layer (errors in the 5xxx range) when deterministic rules (Cedar/Zen) produce inconclusive results. Distinct from the agent's primary LLM. Usage is host-defined and OPTIONAL.
+**Auxiliary LLM.** A language model invoked exclusively to arbitrate ambiguities in the policy layer (policy codes 200–299) when deterministic rules (Cedar/Zen) produce inconclusive results; its escalation outcomes carry `model` codes 300–399. Distinct from the agent's primary LLM. Usage is host-defined and OPTIONAL.
 
 **Cedar.** AWS-developed policy language and engine for authorization. Used by the host's policy layer for binary authorization decisions. In Memgator, integrated via AGT Agent OS. In XIFT, consumed via policy dispatch. See `xift-reference-implementation-architecture.md` §2.
 
