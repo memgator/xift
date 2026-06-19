@@ -1,0 +1,21 @@
+[package]
+name = "xift-agent"
+description = "The runnable agent container (binary). Config-driven identity + seeded test knowledge; serves Channels 1/2/3 and drives the outbound Flow A legs via CLI subcommands. Not a production target; never published (ADR-RUST-WORKSPACE-001 §2.3). Filled by story 09."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "xift-agent"
+path = "src/main.rs"
+
+[dependencies]
+xift-domain = { workspace = true }
+xift-host-traits = { workspace = true }
+xift-crypto = { workspace = true }
+xift-identity-mock = { workspace = true }
+xift-transport = { workspace = true }
+xift-channel-1 = { workspace = true }
+xift-channel-2 = { workspace = true }
+xift-channel-3 = { workspace = true }

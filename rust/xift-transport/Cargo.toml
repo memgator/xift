@@ -1,0 +1,10 @@
+[package]
+name = "xift-transport"
+description = "HTTP transport (axum + reqwest) and the middleware stack, reduced to what Channels 1/2/3 need (ADR-RUST-WORKSPACE-001 §2.2, §2.7). Filled by story 05."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+xift-domain = { workspace = true }

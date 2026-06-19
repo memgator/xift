@@ -1,0 +1,11 @@
+[package]
+name = "xift-identity-mock"
+description = "Mock implementations of the identity-side host traits (mock-handshake-v1) for tests and the Flow A slice (ADR-RUST-WORKSPACE-001 §2.4). Never published; no published crate may depend on it. Filled by story 03."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+xift-domain = { workspace = true }
+xift-host-traits = { workspace = true }

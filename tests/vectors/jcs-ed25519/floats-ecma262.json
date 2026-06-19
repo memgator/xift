@@ -1,0 +1,15 @@
+{
+  "canonical": "{\"frac\":333333333.3333333,\"just_below_exp\":0.000001,\"large_exp\":1e+21,\"max_safe_int\":9007199254740991,\"neg_zero\":0,\"shortest\":0.1,\"small_exp\":1e-7,\"tiny\":0.000001}",
+  "description": "ECMA-262 / RFC 8785 number serialization boundaries: 1e21 uses exponent form, 1e-7 is the small-exponent boundary, negative zero normalizes to 0, plus shortest-round-trip and large-integer cases.",
+  "input": {
+    "frac": 333333333.3333333,
+    "just_below_exp": 1e-6,
+    "large_exp": 1e+21,
+    "max_safe_int": 9007199254740991,
+    "neg_zero": -0.0,
+    "shortest": 0.1,
+    "small_exp": 1e-7,
+    "tiny": 1e-6
+  },
+  "kind": "canonicalization"
+}

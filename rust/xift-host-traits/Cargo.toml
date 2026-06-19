@@ -1,0 +1,10 @@
+[package]
+name = "xift-host-traits"
+description = "Host integration boundary: the traits a host implements (IdentityProvider, DIDResolver, HandshakeMethod, KeyProvider, TrustScoreProvider, Clock, …). Zero infrastructure deps (ADR-RUST-WORKSPACE-001 §2.2). Filled by story 03."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+xift-domain = { workspace = true }

@@ -1,0 +1,50 @@
+{
+  "canonical_signature": "hTwW0asxdgH2Su82anRgn2yZlvI7FHmlXh-3i9Kx5yOjyeHF0HQQMyMLkp7-zdIPJGz4qRBEUFBIDUdNcKocAA",
+  "description": "CORE.01 / GOV.01 / PRO.01 / REV.01 substrate: a KnowledgeObject carrying governance + provenance + revocation. All three extension blocks enter the JCS canonical form and are covered by canonical_signature; canonical ordering must hold across the nested extension objects.",
+  "envelope": {
+    "agent_did": "did:web:holder.example",
+    "canonical_signature": "hTwW0asxdgH2Su82anRgn2yZlvI7FHmlXh-3i9Kx5yOjyeHF0HQQMyMLkp7-zdIPJGz4qRBEUFBIDUdNcKocAA",
+    "content_type": "application/json",
+    "created_at": "2026-06-18T12:00:00.000Z",
+    "envelope_id": "01HZX0000000000000000000AB",
+    "extensions": [
+      "governance",
+      "provenance",
+      "revocation"
+    ],
+    "governance": {
+      "classification": "restricted",
+      "consent_until": "2026-06-19T12:00:00.000Z",
+      "lineage_policy": "strict",
+      "owner_did": "did:web:holder.example",
+      "pii_classification": "pseudonymized",
+      "purpose_of_use": "service-delivery"
+    },
+    "memory_scope": "semantic",
+    "next_action": "store",
+    "payload_inline": "eyJrIjoidiJ9",
+    "protocol_version": "1.0",
+    "provenance": {
+      "derivation_agent_did": "did:web:holder.example",
+      "derivation_timestamp": "2026-06-18T11:00:00.000Z",
+      "derivation_type": "distillation",
+      "parent_ids": [],
+      "stratum_in": "episodic",
+      "stratum_out": "semantic"
+    },
+    "recipient_did": "did:web:querier.example",
+    "revocation": {
+      "max_staleness_seconds": 60,
+      "status_list_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "status_list_index": 42,
+      "status_list_url": "https://holder.example/xift/v1/status/1"
+    },
+    "signing_key_id": "did:web:holder.example#key-1",
+    "status": "shipped"
+  },
+  "kind": "signing",
+  "public_key_b64url": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+  "seed_b64url": "nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A",
+  "signing_key_id": "did:web:holder.example#key-1",
+  "unsigned_canonical": "{\"agent_did\":\"did:web:holder.example\",\"content_type\":\"application/json\",\"created_at\":\"2026-06-18T12:00:00.000Z\",\"envelope_id\":\"01HZX0000000000000000000AB\",\"extensions\":[\"governance\",\"provenance\",\"revocation\"],\"governance\":{\"classification\":\"restricted\",\"consent_until\":\"2026-06-19T12:00:00.000Z\",\"lineage_policy\":\"strict\",\"owner_did\":\"did:web:holder.example\",\"pii_classification\":\"pseudonymized\",\"purpose_of_use\":\"service-delivery\"},\"memory_scope\":\"semantic\",\"next_action\":\"store\",\"payload_inline\":\"eyJrIjoidiJ9\",\"protocol_version\":\"1.0\",\"provenance\":{\"derivation_agent_did\":\"did:web:holder.example\",\"derivation_timestamp\":\"2026-06-18T11:00:00.000Z\",\"derivation_type\":\"distillation\",\"parent_ids\":[],\"stratum_in\":\"episodic\",\"stratum_out\":\"semantic\"},\"recipient_did\":\"did:web:querier.example\",\"revocation\":{\"max_staleness_seconds\":60,\"status_list_hash\":\"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\"status_list_index\":42,\"status_list_url\":\"https://holder.example/xift/v1/status/1\"},\"signing_key_id\":\"did:web:holder.example#key-1\",\"status\":\"shipped\"}"
+}

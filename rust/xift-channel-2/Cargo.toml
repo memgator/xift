@@ -1,0 +1,12 @@
+[package]
+name = "xift-channel-2"
+description = "Channel 2 — Envelope Handoff (inline payloads) plus core-extension recognition: governance classification/consent gate + provenance lineage recording on accept (ADR-RUST-WORKSPACE-001 §2.2, amended 2026-06-18). Filled by story 08."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+xift-domain = { workspace = true }
+xift-crypto = { workspace = true }
+xift-transport = { workspace = true }

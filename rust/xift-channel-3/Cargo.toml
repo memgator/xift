@@ -1,0 +1,12 @@
+[package]
+name = "xift-channel-3"
+description = "Channel 3 — Status Verification (BSL Pull): signed status-list endpoint + fail-closed consumer re-check binding the revocation extension (ADR-RUST-WORKSPACE-001 §2.2, added 2026-06-18). Filled by story 11."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+xift-domain = { workspace = true }
+xift-crypto = { workspace = true }
+xift-transport = { workspace = true }

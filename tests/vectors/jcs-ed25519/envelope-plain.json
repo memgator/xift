@@ -1,0 +1,24 @@
+{
+  "canonical_signature": "rRVjWAS_xZ2dMpvjEc7Q0fk546FoOqUjcCfJFL5_PwiYFuaYH6yav5HpB2_uHjjilCp-RCWX-oHPFaN1dvXRAw",
+  "description": "CORE.01: a minimal KnowledgeObject (no extensions). Flat full-object JCS + Ed25519 over the fixed test key; canonical_signature must reproduce exactly (Ed25519 is deterministic, RFC 8032).",
+  "envelope": {
+    "agent_did": "did:web:holder.example",
+    "canonical_signature": "rRVjWAS_xZ2dMpvjEc7Q0fk546FoOqUjcCfJFL5_PwiYFuaYH6yav5HpB2_uHjjilCp-RCWX-oHPFaN1dvXRAw",
+    "content_type": "application/json",
+    "created_at": "2026-06-18T12:00:00.000Z",
+    "envelope_id": "01HZX0000000000000000000AB",
+    "extensions": [],
+    "memory_scope": "semantic",
+    "next_action": "store",
+    "payload_inline": "eyJrIjoidiJ9",
+    "protocol_version": "1.0",
+    "recipient_did": "did:web:querier.example",
+    "signing_key_id": "did:web:holder.example#key-1",
+    "status": "shipped"
+  },
+  "kind": "signing",
+  "public_key_b64url": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+  "seed_b64url": "nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A",
+  "signing_key_id": "did:web:holder.example#key-1",
+  "unsigned_canonical": "{\"agent_did\":\"did:web:holder.example\",\"content_type\":\"application/json\",\"created_at\":\"2026-06-18T12:00:00.000Z\",\"envelope_id\":\"01HZX0000000000000000000AB\",\"extensions\":[],\"memory_scope\":\"semantic\",\"next_action\":\"store\",\"payload_inline\":\"eyJrIjoidiJ9\",\"protocol_version\":\"1.0\",\"recipient_did\":\"did:web:querier.example\",\"signing_key_id\":\"did:web:holder.example#key-1\",\"status\":\"shipped\"}"
+}

@@ -1,0 +1,13 @@
+[package]
+name = "xift-domain"
+description = "XIFT pure domain types: the KnowledgeObject envelope, core-extension blocks, and capability records. Zero infrastructure dependencies (ADR-RUST-WORKSPACE-001 §2.2)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+serde = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

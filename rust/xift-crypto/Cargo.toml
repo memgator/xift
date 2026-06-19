@@ -1,0 +1,22 @@
+[package]
+name = "xift-crypto"
+description = "Ed25519 signing/verification, SHA-256, and JCS canonicalization (RFC 8785) — flat full-object signing per ADR-XIFT-ERROR-SIGNING-001. Filled by story 04 (golden-vector-gated; ADR-RUST-WORKSPACE-001 §2.7–§2.8)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+xift-domain = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# Ed25519 is consumed only through the abstract trait surface; the dalek backend
+# is an implementation detail (ADR §2.7). The `signature` traits reach us via the
+# `ed25519` re-export (`ed25519::signature::{Signer, Verifier}`), so we never name
+# a `signature` version directly — one `signature` major stays in the graph.
+ed25519 = { workspace = true }
+ed25519-dalek = { workspace = true }
+# JCS (RFC 8785) behind the golden-vector gate; never trusted bare (ADR §2.8).
+serde_json_canonicalizer = { workspace = true }
+sha2 = { workspace = true }
+base64 = { workspace = true }

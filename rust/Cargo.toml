@@ -1,0 +1,58 @@
+# XIFT reference-implementation workspace.
+# Layout: ADR-RUST-WORKSPACE-001 (accepted) §2.2, amended 2026-06-18 (Flow A
+# re-scope — full wedge pivot): pruned crate set for the Flow A vertical slice
+# (−xift-channel-5, +xift-channel-3, +core-extension recognition).
+# Dependency direction (ADR §2.2 / proposal §8.3): xift-domain and
+# xift-host-traits at the bottom (zero infrastructure deps); xift-crypto above
+# them; xift-transport above that; channel crates above transport; no channel
+# crate depends on another; only xift-agent sits at the top.
+
+[workspace]
+resolver = "2"
+members = [
+    "xift-domain",
+    "xift-crypto",
+    "xift-host-traits",
+    "xift-identity-mock",
+    "xift-transport",
+    "xift-channel-1",
+    "xift-channel-2",
+    "xift-channel-3",
+    "xift-agent",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[workspace.dependencies]
+# Internal crates (path deps; versions inherit from the workspace).
+xift-domain = { path = "xift-domain" }
+xift-crypto = { path = "xift-crypto" }
+xift-host-traits = { path = "xift-host-traits" }
+xift-identity-mock = { path = "xift-identity-mock" }
+xift-transport = { path = "xift-transport" }
+xift-channel-1 = { path = "xift-channel-1" }
+xift-channel-2 = { path = "xift-channel-2" }
+xift-channel-3 = { path = "xift-channel-3" }
+
+# External dependency set for slice 1 (ADR-RUST-WORKSPACE-001 §2.7).
+# Declared workspace-wide; each crate opts in only to what it needs, so the
+# domain/trait layer stays infrastructure-free.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Cryptography stack for xift-crypto (story 04; ADR §2.7). Ed25519 is consumed
+# ONLY through the abstract ed25519/signature trait crates; ed25519-dalek v2 is
+# the concrete backend and no crate above xift-crypto sees it. JCS (RFC 8785)
+# runs over serde_json_canonicalizer behind the §2.8 vector gate.
+# `ed25519` re-exports the `signature` traits it is built against, so xift-crypto
+# depends on `ed25519` only and never names a `signature` version directly — that
+# keeps a single `signature` major in the graph (the one dalek/ed25519 use).
+ed25519 = "2.2"
+ed25519-dalek = { version = "2", default-features = false, features = ["std", "fast"] }
+serde_json_canonicalizer = "0.3"
+sha2 = "0.10"
+base64 = "0.22"

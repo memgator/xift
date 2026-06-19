@@ -1,0 +1,13 @@
+[package]
+name = "xift-channel-1"
+description = "Channel 1 — Discovery & Handshake: capability advertisement + the identity handshake (typestate state machine). Filled by story 06. No dependency on other channel crates (ADR-RUST-WORKSPACE-001 §2.2)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+xift-domain = { workspace = true }
+xift-host-traits = { workspace = true }
+xift-crypto = { workspace = true }
+xift-transport = { workspace = true }
