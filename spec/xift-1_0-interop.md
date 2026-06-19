@@ -481,7 +481,8 @@ as part of a task result:
   "metadata": {
     "xift_envelope_id": "01HXX5VQ7K9M3J8N2P4R6T8WAY",
     "xift_protocol_version": "1.0",
-    "xift_extensions": ["governance", "provenance"]
+    "xift_extensions": ["governance", "provenance"],
+    "xift_payload_locale": "en"
   }
 }
 ```
@@ -489,7 +490,11 @@ as part of a task result:
 The `metadata` block exposes selected XIFT fields at the A2A level
 so that A2A receivers can route or filter without parsing the
 embedded envelope. The original signed envelope is the authoritative
-source.
+source. The adapter MAY also expose `xift_payload_locale` in `metadata`
+when the embedded envelope carries `payload_locale` (per
+ADR-XIFT-PAYLOAD-LOCALE-001); this mirror is an OPTIONAL convenience,
+unsigned at the A2A level and non-authoritative — the embedded signed
+envelope remains the source of truth.
 
 ### 5.3 Inbound: A2A → XIFT
 

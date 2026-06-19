@@ -1,6 +1,6 @@
 ---
 title: XIFT 1.0 — Error Taxonomy and Category Registry (Steering Document)
-status: draft (v0.11)
+status: draft (v0.12)
 date: 2026-05-31
 visibility: public
 authors:
@@ -99,7 +99,7 @@ conditions; cross-channel topics include `crypto`, `schema`, `rate`,
 `size`, `transport`, `version`, `identity`, `lineage`, `revocation`,
 `replay`, `egress`, `extension`, `encryption`, `integrity`, `trust`,
 `financial`, `scope`, `gdpr`, `memory`, `governance`, `provenance`,
-`quality`, `ontology`, `consent`. The extension `domain` segments
+`quality`, `ontology`, `consent`, `validation`. The extension `domain` segments
 (`governance`, `provenance`, `quality`, `ontology`) reuse the extension
 name as the category domain, as `encryption` and `revocation` already do. `consent` is the
 cross-channel topic for step-up / additional-assurance conditions
@@ -140,6 +140,7 @@ wire-protocol invariant is violated.
 | 105 | `protocol:channel2:recipient_mismatch`                | protocol | error    | cross | `recipient_did` does not match this agent's DID.                                                            | no        | any channel handler                 | `Sender`       | Re-issue with the correct `recipient_did`.                                                        | core §12.5; channel-2 §9              | (spec) |
 | 105 | `protocol:revocation:grant_expired`                     | protocol | error    | cross | Grant's `consent_until` (or `expires_at`) has passed.                                                       | no        | any channel handler                 | `Sender`       | Obtain a renewed grant; resend.                                                                    | core §12.5                            | (spec) |
 | 105 | `protocol:egress:egress_validation_failed`          | protocol | error    | cross | Sender-side egress check (per core §8.4) failed pre-emission.                                              | no        | `EgressGuardLayer` (sender's stack) | (sender-internal) | Fix the failing constraint (`accepts_classifications`, `accepts_memory_scopes`, etc.); resend.  | core §12.5; channel-2 §4.6             | (spec) |
+| 102 | `protocol:validation:malformed_field_value`         | protocol | error    | cross | A top-level envelope field value is syntactically malformed (e.g. a `payload_locale` that is not a well-formed BCP-47 / RFC 5646 tag).                          | no        | `Channel2Handler`                   | `Sender`       | Correct the malformed field value; resign; resend.                                              | ADR-XIFT-PAYLOAD-LOCALE-001; core §3.3.3 | (spec) |
 
 ---
 

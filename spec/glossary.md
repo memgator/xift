@@ -219,6 +219,8 @@ Memgator-only terms (not part of the XIFT protocol) are marked
 
 **Reference Mode.** Payload delivery mode where the payload resides at a `content_ref` URI and is fetched via the dial-back flow or storage-mediated handoff. See `xift-1.0-spec-channel-2.md` §1, §4.
 
+**payload_locale.** OPTIONAL core-envelope field carrying a BCP-47 / RFC 5646 language tag (a single primary tag) for the natural language of the payload body. Descriptive Transport-stratum form metadata, parallel to `content_type` — **not** a policy, consent, or classification attribute; XIFT performs no authorization on it. Absence means the payload language is unspecified (never a default to any language). See `xift-1.0-spec-core.md` §3.3.3; ADR-XIFT-PAYLOAD-LOCALE-001.
+
 **Dial-Back.** Channel 2 flow where the receiver fetches payload from the sender's `content_ref` URL after verifying a signed challenge. The challenge includes a nonce (≥ 128 bits), the recipient's DID, the artifact ID, and a timestamp within 60 seconds. URL TTL ≤ 5 minutes. See `xift-1.0-spec-channel-2.md` §4.
 
 **Back-Pressure Signal.** A signal emitted by any layer or sink when its bounded queue is at capacity. Surfaces as HTTP 429, `protocol:rate:rate_limit_exceeded` (103, with severity reflecting whether the request was rejected or flagged), or the `AuditSinkBackPressureSignalled` event (the explicit event raised once the audit sink saturates and the channel must reject inbound work). See `xift-1.0-spec-channels-general.md` §1.6; core §11.

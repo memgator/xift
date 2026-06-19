@@ -1,6 +1,6 @@
 ---
 title: XIFT 1.0 — Core Protocol Specification
-status: draft (v1.1)
+status: draft (v1.2)
 date: 2026-06-12
 supersedes:
   - xift-1.0-spec-v3.1-phase1-core.md (2026-05-21)
@@ -250,6 +250,7 @@ in `xift-1.0-spec-channels-general.md` §8, not in this document.
 | `payload_inline` / `content_ref`         | Transport    |
 | `payload_hash`                           | Transport    |
 | `content_type`                           | Transport    |
+| `payload_locale`                         | Transport    |
 | `signing_key_id`                         | Transport    |
 | `canonical_signature`                    | Transport    |
 | `revocation.*`                           | Transport    |
@@ -360,6 +361,21 @@ Combination rules (normative):
   (`protocol:encryption:mandatory_encryption_missing`, code 105).
 - Other combinations are free.
 
+#### Forward Compatibility — Unknown Top-Level Members
+
+The XIFT core envelope is **not** a closed schema. A receiver **MUST
+ignore** — and **MUST NOT reject** — any top-level envelope member it
+does not recognize (per ADR-XIFT-PAYLOAD-LOCALE-001). "Ignore" means the
+receiver does not act on the member; it does **not** mean the member is
+stripped before signature verification. The `canonical_signature`
+covers the full JCS object (§3.1, §8.3), so a signed envelope carrying
+an unrecognized top-level member still verifies. This is the durable
+forward-compatibility contract for every additive top-level member,
+present and future; it is independent of the layer (§2.4 stratum) the
+member belongs to. It lifts to the top-level envelope the
+silently-ignorable contract already established for the
+`quality`/`ontology` sub-objects (§3.2, §4).
+
 ### 3.3 Mandatory Blocks
 
 #### 3.3.1 Identity Block
@@ -394,6 +410,7 @@ Exactly one of `payload_inline` or `content_ref` MUST be present.
 | `content_ref`    | URI     | Locator for out-of-band retrieval.                          |
 | `payload_hash`   | string  | SHA-256 of canonical payload. REQUIRED with `content_ref`; OPTIONAL with `payload_inline`. See hash-string format below. |
 | `content_type`   | string  | MIME or domain-specific type.                               |
+| `payload_locale` | string  | OPTIONAL. BCP-47 / RFC 5646 language tag for the natural language of the payload body (e.g. `en`, `es-419`, `zh-Hant`); a single primary tag. Descriptive Transport-stratum form metadata; XIFT performs no authorization on it. Absence = unspecified (no default language). Per ADR-XIFT-PAYLOAD-LOCALE-001. |
 
 ##### Canonical Hash-String Format
 
@@ -433,7 +450,7 @@ flowchart LR
         direction TB
         ID["Identity Block<br/>envelope_id, protocol_version,<br/>extensions, agent_did, recipient_did,<br/>correlation_id, created_at"]
         OP["Operational Block<br/>status, next_action,<br/>memory_scope, task_id, session_id"]
-        CT["Content Block<br/>payload_inline | content_ref<br/>payload_hash, content_type"]
+        CT["Content Block<br/>payload_inline | content_ref<br/>payload_hash, content_type, payload_locale"]
         SEC["Security Block<br/>signing_key_id,<br/>canonical_signature"]
     end
 
@@ -479,6 +496,7 @@ opt-in extensions are populated. The dashed dependency from
   "memory_scope": "episodic",
   "payload_inline": "<base64-bytes>",
   "content_type": "application/json",
+  "payload_locale": "en",
   "signing_key_id": "did:key:z6MkhaXg...#key-1",
   "canonical_signature": "<base64url-bytes>"
 }
