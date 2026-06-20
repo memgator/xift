@@ -1,10 +1,29 @@
 [package]
 name = "xift-transport"
-description = "HTTP transport (axum + reqwest) and the middleware stack, reduced to what Channels 1/2/3 need (ADR-RUST-WORKSPACE-001 §2.2, §2.7). Filled by story 05."
+description = "HTTP transport (axum + reqwest) and the middleware stack, reduced to what Channels 1/2/3 need (ADR-RUST-WORKSPACE-001 §2.2, §2.7; amended 2026-06-18). Filled by story 05."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish = false
 
 [dependencies]
+# Dependency direction (ADR §2.2 / proposal §8.3): xift-transport depends ONLY on
+# xift-domain plus the external HTTP/async stack. It must NOT reach up to a
+# channel crate, nor sideways to xift-crypto / xift-host-traits.
 xift-domain = { workspace = true }
+
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Async runtime + HTTP server/client + middleware primitives (ADR §2.7).
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal"] }
+axum = { workspace = true }
+reqwest = { workspace = true }
+tower = { workspace = true, features = ["util"] }
+tower-http = { workspace = true, features = ["limit", "timeout"] }
+http = { workspace = true }
+bytes = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "macros", "test-util"] }
+axum-test = { workspace = true }

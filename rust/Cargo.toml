@@ -56,3 +56,18 @@ ed25519-dalek = { version = "2", default-features = false, features = ["std", "f
 serde_json_canonicalizer = "0.3"
 sha2 = "0.10"
 base64 = "0.22"
+
+# HTTP/async stack for xift-transport (story 05; ADR-RUST-WORKSPACE-001 §2.7).
+# Async runtime Tokio v1; axum 0.8+ server; reqwest async-only client over rustls
+# (`default-features = false` keeps OpenSSL out — rustls per core §14.1/§14.2);
+# the tower/tower-http primitives the request-limit/timeout layers build on.
+# Declared workspace-wide; only xift-transport (and, later, xift-agent) opt in,
+# so the domain/trait layer stays infrastructure-free.
+tokio = { version = "1", default-features = false }
+axum = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tower = "0.5"
+tower-http = { version = "0.6", default-features = false }
+http = "1"
+bytes = "1"
+axum-test = "17"
