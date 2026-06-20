@@ -1,6 +1,6 @@
 ---
 title: XIFT 1.0 — Extension `governance`
-status: draft (v1.1)
+status: draft (v1.2)
 date: 2026-05-24
 visibility: public
 authors:
@@ -166,10 +166,29 @@ GDPR Article 4(5) and the Austrian DPA precedent
 Implementations MUST treat `pseudonymized` data as personal under
 GDPR Article 17 (right to erasure).
 
-### 3.5 `purpose_of_use` (Required when `governance` present)
+#### Subject predicate (per ADR-XIFT-GOVERNANCE-CONDITIONAL-001)
+
+A `governance` block is **subject-free** ONLY when **both** hold
+simultaneously: `owner_did` is **absent** AND the **effective**
+`pii_classification` (after the fail-safe default above) ∈
+`{non-personal, anonymized}`. Every other block is **subject-present**,
+including a block whose `pii_classification` is **absent** — the §3.4
+fail-safe resolves absence to `personal-identifiable`, which is
+subject-present. The predicate is evaluated on the **effective**
+`pii_classification`, never on the raw wire value, and "no subject" is
+never inferred from silence: it requires the explicit, signed pair
+(`owner_did` absent and effective `pii_classification ∈
+{non-personal, anonymized}`). The conditional obligations of
+`purpose_of_use` (§3.5) and `consent_until` (§3.7) key on this predicate.
+
+### 3.5 `purpose_of_use` (Conditionally Required when `governance` present)
 
 Declared purpose for which the recipient is authorized to use the
-artifact. Values are domain-agnostic:
+artifact. Per ADR-XIFT-GOVERNANCE-CONDITIONAL-001 this field is
+**REQUIRED when the §3.4 subject predicate computes subject-present**
+and **OPTIONAL when subject-free**; when omitted in the subject-free
+case the receiver MUST default it to `default-experience-interchange`.
+Values are domain-agnostic:
 
 | Value              | Meaning                                                     |
 |--------------------|-------------------------------------------------------------|
@@ -180,6 +199,7 @@ artifact. Values are domain-agnostic:
 | `training`         | Model training; requires additional consent.                |
 | `debugging`        | Engineering debug only; ephemeral, no persistence.          |
 | `marketing`        | Analytics or marketing; requires explicit consent.          |
+| `default-experience-interchange` | Agent-to-agent exchange of operational experience with no data subject. Default for the subject-free case (§3.4 subject predicate); MUST NOT be paired with a subject-present block (§5). |
 
 Domain-specific purpose codes (e.g., HL7 Purpose of Use for clinical
 contexts) are mapped via reference adapters, not canonical in XIFT.
@@ -202,9 +222,15 @@ The grant minimally contains: issuer, subject (matching
 `valid_until`, and a status list reference (if `revocation`
 extension is in use).
 
-### 3.7 `consent_until` (Required)
+### 3.7 `consent_until` (Conditionally Required)
 
 RFC3339 UTC timestamp at which the recipient's authorization expires.
+Per ADR-XIFT-GOVERNANCE-CONDITIONAL-001 this field is **REQUIRED when
+the §3.4 subject predicate computes subject-present** and **OPTIONAL
+when subject-free**; when omitted in the subject-free case the receiver
+MUST treat it as effectively unbounded, applying the sentinel default
+`9999-12-31T23:59:59Z`.
+
 After this timestamp:
 
 - The receiver MUST NOT use the artifact for any operation.
@@ -215,7 +241,13 @@ After this timestamp:
 - The receiver SHOULD log the consent-expiration event in its audit
   trail.
 
-`consent_until` is the legally meaningful boundary of consent.
+`consent_until` is the legally meaningful boundary of consent in the
+subject-present case. The subject-free sentinel `9999-12-31T23:59:59Z`
+is, by construction, always in the future, so the expiry and
+destruction machinery above (and the §9 enforcement of `consent_until`)
+is inert in the subject-free branch by design. A receiver that wishes
+to refuse unbounded retention MAY still reject under its own policy
+(`policy:governance:consent_unsupportable`, 203).
 
 ### 3.8 `lineage_policy` (Optional)
 
@@ -374,8 +406,25 @@ Per core §8.4 (Egress Validation), the sender MUST validate the
 - The sender MUST verify the `consent_vc_ref` resolves and matches
   `consent_vc_hash` (or accept the operational risk of an unverified
   grant if its own policy permits).
-- The sender MUST ensure `consent_until` lies in the future at
-  emission time.
+- When the §3.4 subject predicate computes subject-present, the sender
+  MUST ensure `consent_until` lies in the future at emission time. This
+  check applies only when `consent_until` is present (subject-present);
+  a legitimately absent `consent_until` in the subject-free branch is
+  not a fault and MUST NOT cause egress to fail on this basis (per
+  ADR-XIFT-GOVERNANCE-CONDITIONAL-001).
+- Per ADR-XIFT-GOVERNANCE-CONDITIONAL-001 the sender MUST evaluate the
+  §3.4 subject predicate before allowing `consent_until` or
+  `purpose_of_use` to be omitted: if the block is subject-present and
+  either field is missing, egress fails
+  (`protocol:egress:egress_validation_failed`, 105) and the envelope
+  MUST NOT be transmitted.
+- Per ADR-XIFT-GOVERNANCE-CONDITIONAL-001 the sender MUST NOT pair
+  `purpose_of_use = default-experience-interchange` with a
+  subject-present block; doing so fails egress
+  (`protocol:egress:egress_validation_failed`, 105) pre-emission and the
+  envelope MUST NOT be transmitted. A recognising receiver MAY reject
+  the same inconsistency with
+  `policy:governance:purpose_of_use_mismatch` (201).
 - When `native_labels` (§3.10) is present, the sender MUST ensure the
   mapped `classification` is at least as restrictive as the level any
   declared scheme implies; otherwise egress fails
@@ -458,9 +507,14 @@ verifies the block is present and signed, but maps all unknown
 `purpose_of_use` and `agent_role` values to "accepted" by default.
 
 **Mitigation.** Receivers MUST default to **reject** on unknown enum
-values (purpose, role, classification). The `pii_classification`
-default rule (`personal-identifiable` when absent) is the model:
-fail-safe to the most restrictive value.
+values (purpose, role, classification). The recognised `purpose_of_use`
+enum is the closed set in §3.5 —
+`service-delivery`, `operations`, `research`, `audit`, `training`,
+`debugging`, `marketing`, `default-experience-interchange` — so
+`default-experience-interchange` is a **recognised** value and MUST NOT
+be treated as unknown (per ADR-XIFT-GOVERNANCE-CONDITIONAL-001). The
+`pii_classification` default rule (`personal-identifiable` when absent)
+is the model: fail-safe to the most restrictive value.
 
 ### 8.2 Consent Expiry Drift
 
@@ -504,17 +558,24 @@ conformance suite (anchored in core Appendix B and channels-general
 
 | Case   | Subject                                                                   |
 |--------|---------------------------------------------------------------------------|
-| GOV-01 | Envelope with `governance` minimal (`classification + pii + purpose + consent_until`) is accepted by a conformant receiver. |
+| GOV-01 | A **subject-present** (§3.4 predicate) `governance` block supplying `classification + pii_classification + purpose_of_use + consent_until` is accepted by a conformant receiver (per ADR-XIFT-GOVERNANCE-CONDITIONAL-001; the subject-free minimal block is GOV-12/GOV-17). |
 | GOV-02 | Envelope missing `pii_classification` is treated as `personal-identifiable`. |
 | GOV-03 | Envelope with `lineage_policy = lax` AND `pii_classification = personal-identifiable` is rejected with error `protocol:lineage:lineage_policy_inconsistent` (105). |
 | GOV-04 | Envelope with expired `consent_until` is rejected with error `protocol:revocation:grant_expired` (105).       |
 | GOV-05 | Envelope with `consent_vc_hash` mismatching the fetched VC is rejected with error `policy:governance:consent_vc_hash_mismatch` (207). |
 | GOV-06 | Egress validation against recipient's `accepts_classifications` rejects an envelope whose classification exceeds the recipient's bounds, with error `protocol:egress:egress_validation_failed` (105). |
-| GOV-07 | A `governance` block present without `classification`, `pii_classification`, or `purpose_of_use` is rejected at envelope validation. |
+| GOV-07 | A **subject-present** (§3.4 predicate) `governance` block omitting `classification`, `purpose_of_use`, or `consent_until` is rejected at envelope validation; `classification` absence is always a rejection in either branch (per ADR-XIFT-GOVERNANCE-CONDITIONAL-001). |
 | GOV-08 | Envelope with multi-scheme `native_labels` (§3.10) is accepted; a scheme-aware receiver surfaces the records, and a label whose `name` is absent is still identified by its `id`. |
 | GOV-09 | Envelope with a `native_labels` record whose `scheme` is unknown to the receiver is accepted (silently ignorable); the receiver MUST NOT raise `protocol:extension:unknown_extension` (105). |
 | GOV-10 | A receiver that recognises a `scheme` and computes a stricter implied level than `classification` rejects with `policy:governance:native_labels_inconsistent` (201). |
 | GOV-11 | Envelope whose `native_labels` exceeds `native_labels_count_max` or `native_labels_bytes_max` (core §10) is rejected at envelope validation. |
+| GOV-12 | A **subject-free** block (`owner_did` absent AND `pii_classification = non-personal`) omitting `consent_until` and `purpose_of_use` is accepted; the receiver applies the sentinel `consent_until = 9999-12-31T23:59:59Z` and `purpose_of_use = default-experience-interchange` (per ADR-XIFT-GOVERNANCE-CONDITIONAL-001). |
+| GOV-13 | A block with `pii_classification` absent (fail-safe → `personal-identifiable`, subject-present) omitting `consent_until` is rejected at envelope validation. |
+| GOV-14 | A block with `owner_did` present but `pii_classification = non-personal`, omitting `consent_until`, is rejected at envelope validation (subject-present via `owner_did`). |
+| GOV-15 | A sender pairing `purpose_of_use = default-experience-interchange` with a subject-present block fails egress with `protocol:egress:egress_validation_failed` (105) pre-emission. |
+| GOV-16 | A receiver recognising a `default-experience-interchange`/subject-present inconsistency MAY reject with `policy:governance:purpose_of_use_mismatch` (201). |
+| GOV-17 | A **subject-free** block (`owner_did` absent AND `pii_classification = anonymized`) omitting `consent_until` and `purpose_of_use` is accepted; defaults applied as in GOV-12. |
+| GOV-18 | A block with `pii_classification = pseudonymized` (no `owner_did`) omitting `consent_until` is rejected at envelope validation (`pseudonymized` stays subject-present). |
 
 ---
 
@@ -531,9 +592,10 @@ conformance suite (anchored in core Appendix B and channels-general
    XIFT publish an informative registry of policy tags with their
    intended semantics, while keeping the field free-form?
 
-3. **`consent_until` for non-PII artifacts.** Required when
-   `governance` is present, but artifacts with
-   `pii_classification = non-personal` rarely have a legally
-   meaningful expiry. Should the field become OPTIONAL in that
-   specific case, with a default of "effectively unbounded" (e.g.,
-   year 9999)?
+3. **`consent_until` for non-PII artifacts. — RESOLVED by
+   ADR-XIFT-GOVERNANCE-CONDITIONAL-001.** In the subject-free branch
+   (§3.4 subject predicate) `consent_until` is OPTIONAL with the
+   sentinel default `9999-12-31T23:59:59Z` ("effectively unbounded");
+   receivers MAY still demand a tighter bound by policy. Related to
+   Open Question #1 (canonical `agent_role` taxonomy), which remains
+   open and is **not** resolved here.
